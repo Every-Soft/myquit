@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>myQuit – Quit Step by Step</title>
+<meta name="description" content="A free little quit tracker for cigarettes, alcohol and cannabis. See your milestones, your time without, and the money you save. No account, works offline, your data stays in your browser.">
+<style>
+  :root{--bg:#101820;--card:#182635;--card2:#1f3348;--text:#f2f5f7;--muted:#9fb3c8;--orange:#f59e0b;--teal:#14b8a6;--border:#2b435c;--danger:#ef4444;--green:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;max-width:920px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--teal));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#101820}
+  h1{font-size:24px;margin:0}.tagline{color:var(--muted);font-size:14px;margin:2px 0 0}
+  select,input{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:15px;width:100%}
+  main{max-width:920px;margin:0 auto;padding:0 20px 32px;display:grid;gap:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{flex:1;min-width:120px}
+  button{cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:10px;padding:10px 18px;font-size:16px}
+  button:hover{filter:brightness(1.15)}
+  button.active{background:var(--orange);color:#101820;font-weight:700;border-color:var(--orange)}
+  button.primary{background:var(--teal);color:#06231f;font-weight:800;border-color:var(--teal)}
+  button.small{padding:5px 10px;font-size:14px}
+  button.danger{color:var(--danger)}
+  h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px;color:var(--muted)}
+  .warning{border-color:var(--danger);background:#2a1a22}
+  .warning h2{color:var(--danger)}
+  .warning p{margin:0;line-height:1.55;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .grid label{font-size:13px;color:var(--muted);display:grid;gap:5px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .stat{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+  .stat .label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  .stat .value{font-size:30px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .reason{font-size:19px;font-weight:700;text-align:center;line-height:1.45}
+  .reason .label{display:block;color:var(--muted);font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .next{background:linear-gradient(135deg,#233a52,#1c3a3a);border:1px solid var(--orange);border-radius:14px;padding:18px}
+  .next .when{color:var(--orange);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+  .next .what{font-size:21px;font-weight:800;line-height:1.35;margin:6px 0}
+  .next .count{color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar{height:14px;background:var(--card);border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--teal),var(--orange));border-radius:99px;transition:width .5s}
+  ul.milestones{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  ul.milestones li{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:1px solid transparent;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.45}
+  ul.milestones li .mark{flex:0 0 24px;text-align:center;font-weight:800}
+  ul.milestones li .when{flex:0 0 118px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  @media(max-width:560px){ul.milestones li .when{flex-basis:86px}}
+  ul.milestones li.done{opacity:.85}
+  ul.milestones li.done .mark{color:var(--green)}
+  ul.milestones li.done .what{color:var(--muted)}
+  ul.milestones li.nextitem{border-color:var(--orange)}
+  ul.milestones li.nextitem .mark{color:var(--orange)}
+  ul.milestones li.upcoming{opacity:.65}
+  .empty,.note{color:var(--muted);font-size:14px;line-height:1.5}
+  .data-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  footer{max-width:920px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;text-align:center;display:grid;gap:8px}
+  footer a{color:var(--orange)}
+  .msg{min-height:20px;text-align:center;color:var(--teal);font-size:14px}
+  .hidden{display:none!important}
+  details summary{cursor:pointer;font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">Q</div>
+    <div><h1>myQuit</h1><p class="tagline" data-i18n="tagline"></p></div>
+  </div>
+  <select id="lang" aria-label="Language" style="width:auto">
+    <option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option>
+    <option value="fr">Français</option><option value="it">Italiano</option><option value="zh">中文</option>
+    <option value="hi">हिन्दी</option><option value="ru">Русский</option>
+  </select>
+</header>
+<main>
+  <nav class="tabs" id="tabs"></nav>
+  <section class="card warning">
+    <h2 data-i18n="warningTitle"></h2>
+    <p data-i18n="warning"></p>
+  </section>
+  <div id="content" style="display:grid;gap:16px"></div>
+  <section class="card">
+    <h2 data-i18n="yourData"></h2>
+    <p class="note" data-i18n="dataHint"></p>
+    <div class="data-row">
+      <button id="exportBtn" data-i18n="export"></button>
+      <button id="importBtn" data-i18n="import"></button>
+      <input id="importFile" type="file" accept="application/json" class="hidden">
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+</main>
+<footer>
+  <div>myQuit · Every-Soft · MIT License</div>
+  <div><span data-i18n="donate"></span> <a href="https://www.paypal.me/MLehnen611" target="_blank" rel="noopener">paypal.me/MLehnen611</a></div>
+</footer>
+<script>
+"use strict";
+const LANGS=["en","de","es","fr","it","zh","hi","ru"];
+const TABS=["cigarettes","alcohol","cannabis"];
+const I18N={
+en:{tagline:"Quit step by step – see what your body gains and what you save.",cigarettes:"Cigarettes",alcohol:"Alcohol",cannabis:"Cannabis",warningTitle:"⚠ Important warning",warning:"If you are strongly dependent on alcohol, withdrawal can be dangerous (seizures, delirium). Do not stop suddenly on your own – seek medical help. This tool is not medical advice. All times are typical values, not promises. If in doubt, talk to a doctor.",setupTitle:"Your start",setupHint:"Answer once: when was the last time, and how much money did you usually spend on it? The saved-money counter does the rest.",last_cigarettes:"Last cigarette",last_alcohol:"Last drink",last_cannabis:"Last use",spent:"Money spent before",perDay:"per day",perWeek:"per week",currency:"Currency",reasonLabel:"Why I quit (optional)",reasonPlaceholder:"e.g. For my health, for my family, for freedom…",save:"Save & start",settings:"Settings",restart:"Relapse – restart now",restartConfirm:"Really restart? The timer and the saved-money counter start again from now.",timeWithout:"Time without",savedMoney:"Money saved",yourReason:"Your reason",nextMilestone:"Next milestone",inLabel:"in",milestones:"Milestones",allDone:"All milestones reached. Incredible – keep going!",notStarted:"Set your start above and your milestones will appear here.",since:"Since",yourData:"Your data",dataHint:"Everything stays in your browser (localStorage). Export a backup or import one.",export:"Export JSON",import:"Import JSON",imported:"Imported.",donate:"Free tool. If it helps you, a small donation is welcome:",units:{m:["minute","minutes"],h:["hour","hours"],d:["day","days"],w:["week","weeks"],mo:["month","months"],y:["year","years"],s:["second","seconds"]}},
+de:{tagline:"Schritt für Schritt aufhören – sieh, was dein Körper gewinnt und was du sparst.",cigarettes:"Zigaretten",alcohol:"Alkohol",cannabis:"Cannabis",warningTitle:"⚠ Wichtige Warnung",warning:"Bei starker Alkoholabhängigkeit kann der Entzug gefährlich sein (Krampfanfälle, Delirium). Höre dann nicht plötzlich allein auf – suche ärztliche Begleitung. Dieses Tool ist keine medizinische Beratung. Alle Zeitangaben sind typische Werte, keine Versprechen. Im Zweifel sprich mit einem Arzt.",setupTitle:"Dein Start",setupHint:"Einmal beantworten: Wann war das letzte Mal, und wie viel Geld hast du bisher dafür ausgegeben? Den Rest macht der Gespartes-Geld-Zähler.",last_cigarettes:"Letzte Zigarette",last_alcohol:"Letzter Drink",last_cannabis:"Letzter Konsum",spent:"Bisher ausgegeben",perDay:"pro Tag",perWeek:"pro Woche",currency:"Währung",reasonLabel:"Warum ich aufhöre (optional)",reasonPlaceholder:"z. B. Für meine Gesundheit, für meine Familie, für die Freiheit…",save:"Speichern & starten",settings:"Einstellungen",restart:"Rückfall – neu starten",restartConfirm:"Wirklich neu starten? Timer und Gespartes-Geld-Zähler beginnen wieder ab jetzt.",timeWithout:"Zeit ohne",savedMoney:"Gespartes Geld",yourReason:"Dein Grund",nextMilestone:"Nächste Etappe",inLabel:"in",milestones:"Etappen",allDone:"Alle Etappen erreicht. Unglaublich – weiter so!",notStarted:"Stelle oben deinen Start ein, dann erscheinen hier deine Etappen.",since:"Seit",yourData:"Deine Daten",dataHint:"Alles bleibt in deinem Browser (localStorage). Exportiere eine Sicherung oder importiere eine.",export:"JSON exportieren",import:"JSON importieren",imported:"Importiert.",donate:"Kostenloses Tool. Wenn es dir hilft, freue ich mich über eine kleine Spende:",units:{m:["Minute","Minuten"],h:["Stunde","Stunden"],d:["Tag","Tage"],w:["Woche","Wochen"],mo:["Monat","Monate"],y:["Jahr","Jahre"],s:["Sekunde","Sekunden"]}},
+es:{tagline:"Déjalo paso a paso: mira lo que gana tu cuerpo y lo que ahorras.",cigarettes:"Cigarrillos",alcohol:"Alcohol",cannabis:"Cannabis",warningTitle:"⚠ Aviso importante",warning:"Si tienes una fuerte dependencia del alcohol, la abstinencia puede ser peligrosa (convulsiones, delirio). No lo dejes de golpe por tu cuenta: busca ayuda médica. Esta herramienta no es consejo médico. Todos los tiempos son valores típicos, no promesas. Ante la duda, habla con un médico.",setupTitle:"Tu comienzo",setupHint:"Responde una vez: ¿cuándo fue la última vez y cuánto dinero gastabas normalmente? El contador de dinero ahorrado hace el resto.",last_cigarettes:"Último cigarrillo",last_alcohol:"Última bebida",last_cannabis:"Último consumo",spent:"Dinero gastado antes",perDay:"por día",perWeek:"por semana",currency:"Moneda",reasonLabel:"Por qué lo dejo (opcional)",reasonPlaceholder:"p. ej. Por mi salud, por mi familia, por libertad…",save:"Guardar y empezar",settings:"Ajustes",restart:"Recaída: empezar de nuevo",restartConfirm:"¿Empezar de nuevo de verdad? El temporizador y el contador de dinero ahorrado vuelven a empezar desde ahora.",timeWithout:"Tiempo sin",savedMoney:"Dinero ahorrado",yourReason:"Tu motivo",nextMilestone:"Siguiente meta",inLabel:"en",milestones:"Metas",allDone:"Todas las metas alcanzadas. Increíble: ¡sigue así!",notStarted:"Ajusta tu comienzo arriba y tus metas aparecerán aquí.",since:"Desde",yourData:"Tus datos",dataHint:"Todo permanece en tu navegador (localStorage). Exporta una copia o importa una.",export:"Exportar JSON",import:"Importar JSON",imported:"Importado.",donate:"Herramienta gratuita. Si te ayuda, una pequeña donación es bienvenida:",units:{m:["minuto","minutos"],h:["hora","horas"],d:["día","días"],w:["semana","semanas"],mo:["mes","meses"],y:["año","años"],s:["segundo","segundos"]}},
+fr:{tagline:"Arrête étape par étape : vois ce que ton corps gagne et ce que tu économises.",cigarettes:"Cigarettes",alcohol:"Alcool",cannabis:"Cannabis",warningTitle:"⚠ Avertissement important",warning:"En cas de forte dépendance à l'alcool, le sevrage peut être dangereux (convulsions, delirium). N'arrête pas brutalement tout seul : cherche une aide médicale. Cet outil n'est pas un avis médical. Tous les délais sont des valeurs typiques, pas des promesses. En cas de doute, parle à un médecin.",setupTitle:"Ton départ",setupHint:"Réponds une fois : quand était la dernière fois, et combien d'argent y consacrais-tu habituellement ? Le compteur d'argent économisé fait le reste.",last_cigarettes:"Dernière cigarette",last_alcohol:"Dernier verre",last_cannabis:"Dernière consommation",spent:"Argent dépensé avant",perDay:"par jour",perWeek:"par semaine",currency:"Devise",reasonLabel:"Pourquoi j'arrête (optionnel)",reasonPlaceholder:"p. ex. Pour ma santé, pour ma famille, pour la liberté…",save:"Enregistrer et commencer",settings:"Réglages",restart:"Rechute – recommencer",restartConfirm:"Vraiment recommencer ? Le compteur de temps et d'argent économisé repartent de maintenant.",timeWithout:"Temps sans",savedMoney:"Argent économisé",yourReason:"Ta raison",nextMilestone:"Prochaine étape",inLabel:"dans",milestones:"Étapes",allDone:"Toutes les étapes atteintes. Incroyable – continue !",notStarted:"Règle ton départ ci-dessus et tes étapes apparaîtront ici.",since:"Depuis",yourData:"Tes données",dataHint:"Tout reste dans ton navigateur (localStorage). Exporte une sauvegarde ou importes-en une.",export:"Exporter JSON",import:"Importer JSON",imported:"Importé.",donate:"Outil gratuit. S'il t'aide, un petit don est bienvenu :",units:{m:["minute","minutes"],h:["heure","heures"],d:["jour","jours"],w:["semaine","semaines"],mo:["mois","mois"],y:["an","ans"],s:["seconde","secondes"]}},
+it:{tagline:"Smetti passo dopo passo: guarda cosa guadagna il tuo corpo e quanto risparmi.",cigarettes:"Sigarette",alcohol:"Alcol",cannabis:"Cannabis",warningTitle:"⚠ Avviso importante",warning:"Se hai una forte dipendenza dall'alcol, l'astinenza può essere pericolosa (convulsioni, delirio). Non smettere all'improvviso da solo: cerca aiuto medico. Questo strumento non è un consiglio medico. Tutti i tempi sono valori tipici, non promesse. In caso di dubbio, parla con un medico.",setupTitle:"Il tuo inizio",setupHint:"Rispondi una volta: quando è stata l'ultima volta e quanti soldi spendevi di solito? Il contatore dei soldi risparmiati fa il resto.",last_cigarettes:"Ultima sigaretta",last_alcohol:"Ultimo drink",last_cannabis:"Ultimo consumo",spent:"Soldi spesi prima",perDay:"al giorno",perWeek:"a settimana",currency:"Valuta",reasonLabel:"Perché smetto (opzionale)",reasonPlaceholder:"ad es. Per la mia salute, per la mia famiglia, per la libertà…",save:"Salva e inizia",settings:"Impostazioni",restart:"Ricaduta – ricomincia",restartConfirm:"Ricominciare davvero? Il timer e il contatore dei soldi risparmiati ripartono da ora.",timeWithout:"Tempo senza",savedMoney:"Soldi risparmiati",yourReason:"Il tuo motivo",nextMilestone:"Prossima tappa",inLabel:"tra",milestones:"Tappe",allDone:"Tutte le tappe raggiunte. Incredibile – continua così!",notStarted:"Imposta il tuo inizio qui sopra e le tue tappe appariranno qui.",since:"Da",yourData:"I tuoi dati",dataHint:"Tutto resta nel tuo browser (localStorage). Esporta un backup o importane uno.",export:"Esporta JSON",import:"Importa JSON",imported:"Importato.",donate:"Strumento gratuito. Se ti aiuta, una piccola donazione è benvenuta:",units:{m:["minuto","minuti"],h:["ora","ore"],d:["giorno","giorni"],w:["settimana","settimane"],mo:["mese","mesi"],y:["anno","anni"],s:["secondo","secondi"]}},
+zh:{tagline:"一步一步戒掉——看看你的身体收获了什么，你省下了多少钱。",cigarettes:"香烟",alcohol:"酒精",cannabis:"大麻",warningTitle:"⚠ 重要警告",warning:"如果你对酒精有严重依赖，戒断可能很危险（抽搐、谵妄）。不要独自突然停止——请寻求医疗帮助。本工具不是医疗建议。所有时间都是典型值，不是承诺。如有疑问，请咨询医生。",setupTitle:"你的开始",setupHint:"回答一次：上次是什么时候，你以前通常花多少钱？省钱计数器会完成剩下的工作。",last_cigarettes:"最后一支烟",last_alcohol:"最后一杯酒",last_cannabis:"最后一次使用",spent:"以前花的钱",perDay:"每天",perWeek:"每周",currency:"货币",reasonLabel:"我为什么戒（可选）",reasonPlaceholder:"例如：为了健康、为了家人、为了自由……",save:"保存并开始",settings:"设置",restart:"复发——重新开始",restartConfirm:"真的重新开始吗？计时器和省钱计数器将从现在重新开始。",timeWithout:"已坚持时间",savedMoney:"已省下的钱",yourReason:"你的理由",nextMilestone:"下一个里程碑",inLabel:"还有",milestones:"里程碑",allDone:"所有里程碑都已达成。太棒了——继续加油！",notStarted:"在上方设置你的开始时间，你的里程碑就会出现在这里。",since:"自",yourData:"你的数据",dataHint:"所有数据都保存在你的浏览器中（localStorage）。导出备份或导入备份。",export:"导出 JSON",import:"导入 JSON",imported:"已导入。",donate:"免费工具。如果它对你有帮助，欢迎小额捐赠：",units:{m:["分钟","分钟"],h:["小时","小时"],d:["天","天"],w:["周","周"],mo:["个月","个月"],y:["年","年"],s:["秒","秒"]}},
+hi:{tagline:"कदम दर कदम छोड़ें – देखें आपका शरीर क्या पाता है और आप कितना बचाते हैं।",cigarettes:"सिगरेट",alcohol:"शराब",cannabis:"भांग",warningTitle:"⚠ महत्वपूर्ण चेतावनी",warning:"यदि आपको शराब की गंभीर लत है, तो छोड़ना खतरनाक हो सकता है (दौरे, प्रलाप)। अचानक अकेले न छोड़ें – चिकित्सा सहायता लें। यह टूल चिकित्सा सलाह नहीं है। सभी समय सामान्य मान हैं, वादे नहीं। संदेह हो तो डॉक्टर से बात करें।",setupTitle:"आपकी शुरुआत",setupHint:"एक बार जवाब दें: आखिरी बार कब था, और आप आमतौर पर कितना पैसा खर्च करते थे? बचे पैसे का काउंटर बाकी काम करेगा।",last_cigarettes:"आखिरी सिगरेट",last_alcohol:"आखिरी ड्रिंक",last_cannabis:"आखिरी उपयोग",spent:"पहले खर्च किया पैसा",perDay:"प्रति दिन",perWeek:"प्रति सप्ताह",currency:"मुद्रा",reasonLabel:"मैं क्यों छोड़ रहा हूँ (वैकल्पिक)",reasonPlaceholder:"जैसे मेरे स्वास्थ्य के लिए, मेरे परिवार के लिए, आज़ादी के लिए…",save:"सहेजें और शुरू करें",settings:"सेटिंग्स",restart:"फिर से शुरू करें",restartConfirm:"क्या सच में फिर से शुरू करें? टाइमर और बचे पैसे का काउंटर अब से फिर शुरू होंगे।",timeWithout:"बिना बिताया समय",savedMoney:"बचा हुआ पैसा",yourReason:"आपकी वजह",nextMilestone:"अगला पड़ाव",inLabel:"में",milestones:"पड़ाव",allDone:"सभी पड़ाव पूरे। अविश्वसनीय – जारी रखें!",notStarted:"ऊपर अपनी शुरुआत सेट करें और आपके पड़ाव यहाँ दिखेंगे।",since:"से",yourData:"आपका डेटा",dataHint:"सब कुछ आपके ब्राउज़र में रहता है (localStorage)। बैकअप निर्यात या आयात करें।",export:"JSON निर्यात करें",import:"JSON आयात करें",imported:"आयात किया गया।",donate:"मुफ़्त टूल। अगर यह आपकी मदद करता है, तो छोटा दान स्वागत योग्य है:",units:{m:["मिनट","मिनट"],h:["घंटा","घंटे"],d:["दिन","दिन"],w:["सप्ताह","सप्ताह"],mo:["महीना","महीने"],y:["साल","साल"],s:["सेकंड","सेकंड"]}},
+ru:{tagline:"Бросайте шаг за шагом — смотрите, что получает ваше тело и сколько вы экономите.",cigarettes:"Сигареты",alcohol:"Алкоголь",cannabis:"Каннабис",warningTitle:"⚠ Важное предупреждение",warning:"При сильной алкогольной зависимости отмена может быть опасна (судороги, делирий). Не бросайте резко в одиночку — обратитесь за медицинской помощью. Этот инструмент не является медицинской рекомендацией. Все сроки — типичные значения, а не обещания. При сомнениях поговорите с врачом.",setupTitle:"Ваш старт",setupHint:"Ответьте один раз: когда был последний раз и сколько денег вы обычно тратили? Счётчик сэкономленных денег сделает остальное.",last_cigarettes:"Последняя сигарета",last_alcohol:"Последний напиток",last_cannabis:"Последнее употребление",spent:"Раньше тратили",perDay:"в день",perWeek:"в неделю",currency:"Валюта",reasonLabel:"Почему я бросаю (необязательно)",reasonPlaceholder:"напр. Ради здоровья, ради семьи, ради свободы…",save:"Сохранить и начать",settings:"Настройки",restart:"Срыв — начать заново",restartConfirm:"Действительно начать заново? Таймер и счётчик сэкономленных денег начнутся с этого момента.",timeWithout:"Время без",savedMoney:"Сэкономлено денег",yourReason:"Ваша причина",nextMilestone:"Следующий этап",inLabel:"через",milestones:"Этапы",allDone:"Все этапы достигнуты. Невероятно — так держать!",notStarted:"Укажите старт выше, и ваши этапы появятся здесь.",since:"С",yourData:"Ваши данные",dataHint:"Всё остаётся в вашем браузере (localStorage). Экспортируйте резервную копию или импортируйте её.",export:"Экспорт JSON",import:"Импорт JSON",imported:"Импортировано.",donate:"Бесплатный инструмент. Если он помогает, небольшое пожертвование приветствуется:",units:{m:["минута","минут"],h:["час","часов"],d:["день","дней"],w:["неделя","недель"],mo:["месяц","месяцев"],y:["год","лет"],s:["секунда","секунд"]}}
+};
+// Milestones: [value, unit, en, de, es, fr, it, zh, hi, ru]. Times are typical values, not promises.
+const H=3600000,DAY=24*H;
+function msHours(v,u){return u==="m"?v/60:u==="h"?v:u==="d"?v*24:u==="w"?v*168:u==="mo"?v*30.44*24:v*365.25*24;}
+const MILESTONES={
+cigarettes:[
+[20,"m","Pulse and blood pressure drop, hands and feet warm up","Puls und Blutdruck sinken, Hände und Füße werden warm","El pulso y la presión arterial bajan, manos y pies se calientan","Le pouls et la tension baissent, mains et pieds se réchauffent","Polso e pressione scendono, mani e piedi si scaldano","脉搏和血压下降，手脚变暖","नाड़ी और रक्तचाप घटते हैं, हाथ-पैर गर्म होते हैं","Пульс и давление снижаются, руки и ноги теплеют"],
+[1,"h","First hour done – a craving wave survived (a wave lasts only 3–5 minutes)","Erste Stunde geschafft – eine Verlangenswelle überstanden (eine Welle dauert nur 3–5 Minuten)","Primera hora superada: una ola de antojo vencida (una ola dura solo 3–5 minutos)","Première heure réussie – une vague d'envie surmontée (une vague ne dure que 3 à 5 minutes)","Prima ora superata – un'ondata di voglia vinta (un'ondata dura solo 3–5 minuti)","第一个小时完成——熬过了一波渴望（一波只有3–5分钟）","पहला घंटा पूरा – लालसा की एक लहर पार (लहर केवल 3–5 मिनट रहती है)","Первый час позади — волна тяги пережита (волна длится всего 3–5 минут)"],
+[2,"h","Nicotine level halved, first craving waves survived","Nikotinspiegel halbiert, erste Verlangenswellen überstanden","Nivel de nicotina reducido a la mitad, primeras olas de antojo superadas","Taux de nicotine réduit de moitié, premières vagues d'envie surmontées","Livello di nicotina dimezzato, prime ondate di voglia superate","尼古丁水平减半，熬过了最初的渴望波","निकोटीन स्तर आधा, लालसा की पहली लहरें पार","Уровень никотина уменьшился вдвое, первые волны тяги пережиты"],
+[3,"h","Pulse has dropped further","Puls weiter gesunken","El pulso ha bajado más","Le pouls a encore baissé","Il polso è sceso ulteriormente","脉搏进一步下降","नाड़ी और घट गई है","Пульс снизился ещё больше"],
+[4,"h","Nicotine down to a quarter","Nikotin auf ein Viertel gesunken","Nicotina reducida a una cuarta parte","Nicotine tombée au quart","Nicotina scesa a un quarto","尼古丁降至四分之一","निकोटीन एक चौथाई रह गया","Никотин снизился до четверти"],
+[6,"h","Carbon monoxide clearly lower","Kohlenmonoxid deutlich gesunken","Monóxido de carbono claramente más bajo","Monoxyde de carbone nettement plus bas","Monossido di carbonio nettamente più basso","一氧化碳明显降低","कार्बन मोनोऑक्साइड स्पष्ट रूप से कम","Угарный газ заметно снизился"],
+[8,"h","Carbon monoxide halved, oxygen recovers","Kohlenmonoxid halbiert, Sauerstoff erholt sich","Monóxido de carbono reducido a la mitad, el oxígeno se recupera","Monoxyde de carbone réduit de moitié, l'oxygène se rétablit","Monossido di carbonio dimezzato, l'ossigeno si riprende","一氧化碳减半，氧气恢复","कार्बन मोनोऑक्साइड आधा, ऑक्सीजन बहाल","Угарный газ уменьшился вдвое, кислород восстанавливается"],
+[10,"h","First night without a cigarette in sight – oxygen supply better","Erste Nacht ohne Zigarette in Sicht – Sauerstoffversorgung besser","Primera noche sin cigarrillo a la vista: mejor suministro de oxígeno","Première nuit sans cigarette en vue – meilleur apport en oxygène","Prima notte senza sigaretta in vista – migliore apporto di ossigeno","第一个无烟夜晚在望——氧气供应更好","बिना सिगरेट पहली रात सामने – ऑक्सीजन आपूर्ति बेहतर","Первая ночь без сигареты на горизонте — снабжение кислородом лучше"],
+[12,"h","Carbon monoxide back to normal","Kohlenmonoxid wieder normal","Monóxido de carbono de nuevo normal","Monoxyde de carbone de nouveau normal","Monossido di carbonio di nuovo normale","一氧化碳恢复正常","कार्बन मोनोऑक्साइड फिर सामान्य","Угарный газ снова в норме"],
+[18,"h","Almost a day – carbon monoxide almost normal","Fast ein Tag – Kohlenmonoxid fast normal","Casi un día: monóxido de carbono casi normal","Presque un jour – monoxyde de carbone presque normal","Quasi un giorno – monossido di carbonio quasi normale","快一天了——一氧化碳几乎正常","लगभग एक दिन – कार्बन मोनोऑक्साइड लगभग सामान्य","Почти сутки — угарный газ почти в норме"],
+[24,"h","Nicotine out of the blood, heart attack risk starts to drop","Nikotin raus aus dem Blut, Herzinfarktrisiko beginnt zu sinken","Nicotina fuera de la sangre, el riesgo de infarto empieza a bajar","Nicotine éliminée du sang, le risque d'infarctus commence à baisser","Nicotina fuori dal sangue, il rischio di infarto inizia a scendere","尼古丁排出血液，心脏病发作风险开始下降","रक्त से निकोटीन बाहर, दिल के दौरे का खतरा घटने लगता है","Никотин вышел из крови, риск инфаркта начинает снижаться"],
+[1,"d","One day done: first smoke-free day, breath and clothes already smell less of smoke","Ein Tag geschafft: erster rauchfreier Tag, Atem und Kleidung riechen schon weniger nach Rauch","Un día superado: primer día sin fumar, el aliento y la ropa ya huelen menos a humo","Un jour réussi : premier jour sans fumée, haleine et vêtements sentent déjà moins la fumée","Un giorno superato: primo giorno senza fumo, alito e vestiti odorano già meno di fumo","一天完成：第一个无烟日，呼吸和衣服的烟味已经变淡","एक दिन पूरा: पहला धूम्रपान-मुक्त दिन, सांस और कपड़ों में धुएं की गंध कम","Сутки позади: первый день без дыма, дыхание и одежда уже меньше пахнут дымом"],
+[36,"h","One and a half days – taste and smell start to recover","Anderthalb Tage – Geschmack und Geruch beginnen sich zu erholen","Día y medio: el gusto y el olfato empiezan a recuperarse","Un jour et demi – goût et odorat commencent à se rétablir","Un giorno e mezzo – gusto e olfatto iniziano a riprendersi","一天半——味觉和嗅觉开始恢复","डेढ़ दिन – स्वाद और गंध ठीक होने लगते हैं","Полтора дня — вкус и обоняние начинают восстанавливаться"],
+[48,"h","Taste and smell sharper, lungs clear out mucus","Geschmack und Geruch schärfer, Lunge transportiert Schleim ab","Gusto y olfato más finos, los pulmones expulsan mucosidad","Goût et odorat plus fins, les poumons évacuent le mucus","Gusto e olfatto più acuti, i polmoni espellono il muco","味觉和嗅觉更敏锐，肺部清除黏液","स्वाद और गंध तेज़, फेफड़े बलगम बाहर निकालते हैं","Вкус и обоняние острее, лёгкие выводят слизь"],
+[60,"h","Two and a half days – the peak is almost reached and soon over","Zweieinhalb Tage – Höhepunkt fast erreicht und bald vorbei","Dos días y medio: el punto máximo casi alcanzado y pronto pasará","Deux jours et demi – le pic est presque atteint et bientôt passé","Due giorni e mezzo – il picco è quasi raggiunto e presto passerà","两天半——高峰即将到达，很快就会过去","ढाई दिन – चरम लगभग आ गया और जल्द खत्म होगा","Два с половиной дня — пик почти достигнут и скоро пройдёт"],
+[72,"h","Bronchial tubes relax, breathing easier, more energy","Bronchien entspannen sich, Atmen leichter, mehr Energie","Los bronquios se relajan, respirar es más fácil, más energía","Les bronches se détendent, respiration plus facile, plus d'énergie","I bronchi si rilassano, respirare è più facile, più energia","支气管放松，呼吸更轻松，精力更充沛","श्वासनली ढीली, सांस आसान, अधिक ऊर्जा","Бронхи расслабляются, дышать легче, больше энергии"],
+[4,"d","Peak of withdrawal (day 3) survived – from now on it gets easier","Höhepunkt des Entzugs (Tag 3) überstanden – ab jetzt wird es leichter","Punto máximo de la abstinencia (día 3) superado: a partir de ahora es más fácil","Pic du sevrage (jour 3) surmonté – à partir de maintenant, cela devient plus facile","Picco dell'astinenza (giorno 3) superato – da ora diventa più facile","戒断高峰（第3天）已熬过——从现在起会更容易","वापसी का चरम (दिन 3) पार – अब से आसान होगा","Пик отмены (день 3) пережит — дальше будет легче"],
+[5,"d","Five days in – you are really doing this","Fünf Tage dabei – du ziehst das wirklich durch","Cinco días dentro: lo estás haciendo de verdad","Cinq jours dedans – tu le fais vraiment","Cinque giorni dentro – lo stai facendo davvero","坚持五天——你真的做到了","पांच दिन पूरे – आप सच में कर रहे हैं","Пять дней позади — вы правда это делаете"],
+[5,"d","Tiny hairs in the airways work again and clean the lungs (coughing can briefly increase – that is healing)","Flimmerhärchen in den Atemwegen arbeiten wieder und reinigen die Lunge (Husten kann kurz mehr werden – das ist Heilung)","Los cilios de las vías respiratorias vuelven a trabajar y limpian los pulmones (la tos puede aumentar brevemente: es curación)","Les cils des voies respiratoires retravaillent et nettoient les poumons (la toux peut augmenter brièvement – c'est la guérison)","Le ciglia delle vie respiratorie tornano a lavorare e puliscono i polmoni (la tosse può aumentare brevemente: è guarigione)","呼吸道纤毛重新工作并清洁肺部（咳嗽可能短暂加重——这是愈合）","श्वासनली के छोटे बाल फिर काम करते हैं और फेफड़े साफ करते हैं (खांसी थोड़ी बढ़ सकती है – यह उपचार है)","Реснички дыхательных путей снова работают и очищают лёгкие (кашель может ненадолго усилиться — это исцеление)"],
+[6,"d","Almost a week – cravings rarer","Fast eine Woche – Verlangen seltener","Casi una semana: antojos más raros","Presque une semaine – envies plus rares","Quasi una settimana – voglia più rara","快一周了——渴望减少","लगभग एक सप्ताह – लालसा कम","Почти неделя — тяга реже"],
+[1,"w","The worst of withdrawal is behind you","Der schlimmste Entzug ist vorbei","Lo peor de la abstinencia quedó atrás","Le pire du sevrage est derrière toi","Il peggio dell'astinenza è passato","最难受的戒断期已经过去","सबसे कठिन वापसी का दौर पीछे छूटा","Самое тяжёлое в отмене позади"],
+[8,"d","Second week started – sleep and concentration improve","Zweite Woche begonnen – Schlaf und Konzentration bessern sich","Segunda semana empezada: sueño y concentración mejoran","Deuxième semaine commencée – sommeil et concentration s'améliorent","Seconda settimana iniziata – sonno e concentrazione migliorano","第二周开始——睡眠和专注力改善","दूसरा सप्ताह शुरू – नींद और ध्यान बेहतर","Началась вторая неделя — сон и концентрация улучшаются"],
+[10,"d","Cotinine (nicotine breakdown product) largely gone","Cotinin (Nikotin-Abbauprodukt) weitgehend raus","Cotinina (producto de descomposición de la nicotina) en gran parte fuera","Cotinine (produit de dégradation de la nicotine) largement éliminée","Cotinina (prodotto di degradazione della nicotina) in gran parte fuori","可替宁（尼古丁分解产物）基本排出","कोटिनीन (निकोटीन का अपघटन उत्पाद) काफी हद तक बाहर","Котинин (продукт распада никотина) в основном выведен"],
+[12,"d","Almost two weeks – circulation noticeably better","Fast zwei Wochen – Durchblutung spürbar besser","Casi dos semanas: circulación notablemente mejor","Presque deux semaines – circulation sensiblement meilleure","Quasi due settimane – circolazione sensibilmente migliore","快两周了——血液循环明显改善","लगभग दो सप्ताह – रक्त संचार स्पष्ट रूप से बेहतर","Почти две недели — кровообращение заметно лучше"],
+[2,"w","Circulation improves","Durchblutung wird besser","La circulación mejora","La circulation s'améliore","La circolazione migliora","血液循环改善","रक्त संचार बेहतर","Кровообращение улучшается"],
+[17,"d","Over two weeks – energy rising","Über zwei Wochen – Energie steigt","Más de dos semanas: la energía sube","Plus de deux semaines – l'énergie monte","Oltre due settimane – l'energia sale","超过两周——精力上升","दो सप्ताह से अधिक – ऊर्जा बढ़ रही है","Больше двух недель — энергия растёт"],
+[3,"w","Cravings rarer, mood and concentration normalise","Verlangen seltener, Stimmung und Konzentration normalisieren sich","Antojos más raros, ánimo y concentración se normalizan","Envies plus rares, humeur et concentration se normalisent","Voglia più rara, umore e concentrazione si normalizzano","渴望减少，情绪和专注力恢复正常","लालसा कम, मनोदशा और ध्यान सामान्य","Тяга реже, настроение и концентрация нормализуются"],
+[24,"d","Almost a month – keep going","Fast ein Monat – weiter so","Casi un mes: sigue así","Presque un mois – continue","Quasi un mese – continua così","快一个月了——继续加油","लगभग एक महीना – जारी रखें","Почти месяц — так держать"],
+[1,"mo","Less coughing and shortness of breath","Weniger Husten und Kurzatmigkeit","Menos tos y falta de aire","Moins de toux et d'essoufflement","Meno tosse e fiato corto","咳嗽和气短减少","खांसी और सांस फूलना कम","Меньше кашель и одышка"],
+[2,"mo","Physical dependence largely over","Körperliche Abhängigkeit weitgehend vorbei","Dependencia física en gran parte superada","Dépendance physique largement terminée","Dipendenza fisica in gran parte finita","身体依赖基本结束","शारीरिक निर्भरता काफी हद तक खत्म","Физическая зависимость в основном позади"],
+[3,"mo","Lung function improves clearly","Lungenfunktion verbessert sich deutlich","La función pulmonar mejora claramente","La fonction pulmonaire s'améliore nettement","La funzione polmonare migliora nettamente","肺功能明显改善","फेफड़ों का कार्य स्पष्ट रूप से बेहतर","Функция лёгких заметно улучшается"],
+[3,"mo","Dopamine system normalised – cravings now only triggered by habit","Dopamin-System normalisiert – Verlangen nur noch durch Gewohnheit ausgelöst","Sistema de dopamina normalizado: los antojos ya solo los activa el hábito","Système dopaminergique normalisé – envies déclenchées seulement par l'habitude","Sistema dopaminergico normalizzato – voglia scatenata solo dall'abitudine","多巴胺系统正常化——渴望只由习惯触发","डोपामाइन प्रणाली सामान्य – लालसा अब केवल आदत से","Дофаминовая система нормализовалась — тягу вызывает только привычка"],
+[4,"mo","Skin better supplied with blood, fresher look","Haut besser durchblutet, frischeres Aussehen","Piel mejor irrigada, aspecto más fresco","Peau mieux irriguée, air plus frais","Pelle meglio irrorata, aspetto più fresco","皮肤血液循环更好，看起来更清新","त्वचा में रक्त प्रवाह बेहतर, ताज़ा रूप","Кожа лучше снабжается кровью, вид свежее"],
+[6,"mo","Fewer infections, lungs keep cleaning themselves","Weniger Infekte, Lunge reinigt sich weiter","Menos infecciones, los pulmones siguen limpiándose","Moins d'infections, les poumons continuent de se nettoyer","Meno infezioni, i polmoni continuano a pulirsi","感染减少，肺部继续自我清洁","कम संक्रमण, फेफड़े खुद को साफ करते रहते हैं","Меньше инфекций, лёгкие продолжают очищаться"],
+[9,"mo","Lung function up to 10 % better","Lungenfunktion bis zu 10 % besser","Función pulmonar hasta un 10 % mejor","Fonction pulmonaire jusqu'à 10 % meilleure","Funzione polmonare fino al 10 % migliore","肺功能提高多达10%","फेफड़ों का कार्य 10% तक बेहतर","Функция лёгких лучше на величину до 10 %"],
+[1,"y","Added heart disease risk halved","Zusätzliches Herzrisiko halbiert","Riesgo adicional de enfermedad cardíaca reducido a la mitad","Risque cardiaque supplémentaire réduit de moitié","Rischio cardiaco aggiuntivo dimezzato","额外心脏病风险减半","अतिरिक्त हृदय रोग का खतरा आधा","Дополнительный риск болезней сердца уменьшился вдвое"],
+[18,"mo","One and a half years smoke-free – habit largely broken","Anderthalb Jahre rauchfrei – Gewohnheit weitgehend gebrochen","Año y medio sin fumar: hábito en gran parte roto","Un an et demi sans fumer – habitude largement brisée","Un anno e mezzo senza fumo – abitudine in gran parte spezzata","无烟一年半——习惯基本打破","डेढ़ साल धूम्रपान-मुक्त – आदत काफी हद तक टूटी","Полтора года без курения — привычка в основном сломана"],
+[2,"y","Heart attack risk sharply reduced","Herzinfarktrisiko stark gesunken","Riesgo de infarto muy reducido","Risque d'infarctus fortement réduit","Rischio di infarto fortemente ridotto","心脏病发作风险大幅降低","दिल के दौरे का खतरा काफी कम","Риск инфаркта сильно снизился"],
+[5,"y","Cancer risk (mouth, throat, gullet, bladder) halved, stroke risk drops","Krebsrisiko (Mund, Rachen, Speiseröhre, Blase) halbiert, Schlaganfallrisiko sinkt","Riesgo de cáncer (boca, garganta, esófago, vejiga) reducido a la mitad, baja el riesgo de ictus","Risque de cancer (bouche, gorge, œsophage, vessie) réduit de moitié, risque d'AVC en baisse","Rischio di cancro (bocca, gola, esofago, vescica) dimezzato, rischio di ictus in calo","癌症风险（口腔、咽喉、食道、膀胱）减半，中风风险下降","कैंसर का खतरा (मुंह, गला, भोजन नली, मूत्राशय) आधा, स्ट्रोक का खतरा घटा","Риск рака (рот, горло, пищевод, мочевой пузырь) уменьшился вдвое, риск инсульта снижается"],
+[10,"y","Lung cancer risk halved","Lungenkrebsrisiko halbiert","Riesgo de cáncer de pulmón reducido a la mitad","Risque de cancer du poumon réduit de moitié","Rischio di cancro ai polmoni dimezzato","肺癌风险减半","फेफड़ों के कैंसर का खतरा आधा","Риск рака лёгких уменьшился вдвое"],
+[15,"y","Heart risk like a non-smoker","Herzrisiko wie bei einem Nichtraucher","Riesgo cardíaco como el de un no fumador","Risque cardiaque comme un non-fumeur","Rischio cardiaco come un non fumatore","心脏风险与不吸烟者相同","हृदय का खतरा धूम्रपान न करने वाले जैसा","Риск для сердца как у некурящего"],
+[20,"y","Pancreatic cancer risk almost like a non-smoker","Bauchspeicheldrüsenkrebs-Risiko fast wie bei einem Nichtraucher","Riesgo de cáncer de páncreas casi como el de un no fumador","Risque de cancer du pancréas presque comme un non-fumeur","Rischio di cancro al pancreas quasi come un non fumatore","胰腺癌风险几乎与不吸烟者相同","अग्नाशय कैंसर का खतरा लगभग धूम्रपान न करने वाले जैसा","Риск рака поджелудочной железы почти как у некурящего"]
+],
+alcohol:[
+[1,"h","Your liver breaks down the last drink","Deine Leber baut den letzten Drink ab","Tu hígado descompone la última bebida","Ton foie élimine le dernier verre","Il tuo fegato smaltisce l'ultimo drink","你的肝脏分解最后一杯酒","आपका जिगर आखिरी ड्रिंक को तोड़ता है","Печень перерабатывает последний напиток"],
+[3,"h","First hours done","Erste Stunden geschafft","Primeras horas superadas","Premières heures réussies","Prime ore superate","最初几小时完成","पहले घंटे पूरे","Первые часы позади"],
+[6,"h","Liver at work, body starts regenerating","Leber arbeitet, Körper beginnt Regeneration","El hígado trabaja, el cuerpo empieza a regenerarse","Le foie travaille, le corps commence à se régénérer","Il fegato lavora, il corpo inizia a rigenerarsi","肝脏在工作，身体开始再生","जिगर काम कर रहा है, शरीर पुनर्जनन शुरू करता है","Печень работает, тело начинает восстанавливаться"],
+[12,"h","Alcohol out of the blood, blood sugar settles","Alkohol raus aus dem Blut, Blutzucker beruhigt sich","Alcohol fuera de la sangre, el azúcar en sangre se estabiliza","Alcool éliminé du sang, la glycémie se stabilise","Alcol fuori dal sangue, la glicemia si stabilizza","酒精排出血液，血糖稳定","रक्त से शराब बाहर, रक्त शर्करा स्थिर","Алкоголь вышел из крови, сахар в крови стабилизируется"],
+[18,"h","Almost a day without alcohol","Fast ein Tag ohne Alkohol","Casi un día sin alcohol","Presque un jour sans alcool","Quasi un giorno senza alcol","快一天没喝酒了","लगभग एक दिन बिना शराब","Почти сутки без алкоголя"],
+[24,"h","Restlessness and anxiety can peak – and pass","Unruhe und Angst können gipfeln – und gehen vorbei","La inquietud y la ansiedad pueden llegar al máximo, y pasan","L'agitation et l'anxiété peuvent culminer – puis passent","Irrequietezza e ansia possono culminare – e passano","不安和焦虑可能达到顶峰——然后会过去","बेचैनी और चिंता चरम पर हो सकती है – और गुजर जाती है","Беспокойство и тревога могут достичь пика — и проходят"],
+[36,"h","One and a half days – blood sugar steadier","Anderthalb Tage – Blutzucker stabiler","Día y medio: azúcar en sangre más estable","Un jour et demi – glycémie plus stable","Un giorno e mezzo – glicemia più stabile","一天半——血糖更稳定","डेढ़ दिन – रक्त शर्करा अधिक स्थिर","Полтора дня — сахар в крови стабильнее"],
+[48,"h","Two days done – acute phase easing off","Zwei Tage geschafft – akute Phase klingt ab","Dos días superados: la fase aguda disminuye","Deux jours réussis – la phase aiguë s'atténue","Due giorni superati – la fase acuta si attenua","两天完成——急性期消退","दो दिन पूरे – तीव्र चरण कम होता है","Два дня позади — острая фаза стихает"],
+[60,"h","Two and a half days – acute phase easing off","Zweieinhalb Tage – akute Phase klingt ab","Dos días y medio: la fase aguda disminuye","Deux jours et demi – la phase aiguë s'atténue","Due giorni e mezzo – la fase acuta si attenua","两天半——急性期消退","ढाई दिन – तीव्र चरण कम होता है","Два с половиной дня — острая фаза стихает"],
+[3,"d","Water balance normal again, headaches ease","Wasserhaushalt wieder normal, Kopfschmerzen lassen nach","Equilibrio de agua normal otra vez, los dolores de cabeza ceden","Équilibre hydrique de nouveau normal, les maux de tête diminuent","Equilibrio idrico di nuovo normale, i mal di testa diminuiscono","水分平衡恢复正常，头痛减轻","पानी का संतुलन फिर सामान्य, सिरदर्द कम","Водный баланс снова в норме, головные боли ослабевают"],
+[4,"d","Sleep gets deeper, REM phases normalise","Schlaf wird tiefer, REM-Phasen normalisieren sich","El sueño se hace más profundo, las fases REM se normalizan","Le sommeil devient plus profond, les phases paradoxales se normalisent","Il sonno diventa più profondo, le fasi REM si normalizzano","睡眠更深，快速眼动期正常化","नींद गहरी होती है, REM चरण सामान्य","Сон становится глубже, фазы быстрого сна нормализуются"],
+[5,"d","Clear morning without a hangover becomes normal","Klarer Morgen ohne Kater wird Normalität","La mañana despejada sin resaca se vuelve normalidad","Le matin clair sans gueule de bois devient la norme","La mattina limpida senza postumi diventa normalità","没有宿醉的清爽早晨成为常态","बिना हैंगओवर साफ सुबह सामान्य बनती है","Ясное утро без похмелья становится нормой"],
+[6,"d","Almost a week – clearer mornings","Fast eine Woche – klarere Morgen","Casi una semana: mañanas más despejadas","Presque une semaine – matins plus clairs","Quasi una settimana – mattine più limpide","快一周了——早晨更清爽","लगभग एक सप्ताह – साफ सुबहें","Почти неделя — утра яснее"],
+[1,"w","Sleep more restful, REM sleep recovers","Schlaf erholsamer, REM-Schlaf erholt sich","Sueño más reparador, el sueño REM se recupera","Sommeil plus réparateur, le sommeil paradoxal se rétablit","Sonno più riposante, il sonno REM si riprende","睡眠更安稳，快速眼动睡眠恢复","नींद अधिक आरामदायक, REM नींद बहाल","Сон спокойнее, фаза быстрого сна восстанавливается"],
+[8,"d","Second week started","Zweite Woche begonnen","Segunda semana empezada","Deuxième semaine commencée","Seconda settimana iniziata","第二周开始","दूसरा सप्ताह शुरू","Началась вторая неделя"],
+[10,"d","Effect at the waistband possible, skin fresher","Effekt am Hosenbund möglich, Haut frischer","Efecto posible en la cintura, piel más fresca","Effet possible à la ceinture, peau plus fraîche","Effetto possibile in vita, pelle più fresca","腰围可能有变化，皮肤更清新","कमर पर असर संभव, त्वचा ताज़ा","Возможен эффект на поясе, кожа свежее"],
+[12,"d","Sleep and skin better","Schlaf und Haut besser","Sueño y piel mejores","Sommeil et peau meilleurs","Sonno e pelle migliori","睡眠和皮肤更好","नींद और त्वचा बेहतर","Сон и кожа лучше"],
+[2,"w","Stomach lining heals, reflux and bloating ease","Magenschleimhaut heilt, Reflux und Blähungen werden weniger","La mucosa del estómago se cura, reflujo e hinchazón disminuyen","La muqueuse de l'estomac guérit, reflux et ballonnements diminuent","La mucosa dello stomaco guarisce, reflusso e gonfiore diminuiscono","胃黏膜愈合，反流和腹胀减轻","पेट की परत ठीक होती है, एसिडिटी और पेट फूलना कम","Слизистая желудка заживает, рефлюкс и вздутие уменьшаются"],
+[14,"d","Two weeks: tolerance drops, the evening glass no longer runs on autopilot, sleep steadier","Zwei Wochen: Toleranz sinkt, Abendglas läuft nicht mehr automatisch, Schlaf stabiler","Dos semanas: la tolerancia baja, la copa de la noche ya no es automática, sueño más estable","Deux semaines : la tolérance baisse, le verre du soir n'est plus automatique, sommeil plus stable","Due settimane: la tolleranza cala, il bicchiere serale non è più automatico, sonno più stabile","两周：耐受性下降，晚间那杯不再自动，睡眠更稳定","दो सप्ताह: सहनशीलता घटती है, शाम का गिलास अब स्वचालित नहीं, नींद स्थिर","Две недели: толерантность снижается, вечерний стакан больше не на автопилоте, сон стабильнее"],
+[17,"d","Over two weeks – energy rising","Über zwei Wochen – Energie steigt","Más de dos semanas: la energía sube","Plus de deux semaines – l'énergie monte","Oltre due settimane – l'energia sale","超过两周——精力上升","दो सप्ताह से अधिक – ऊर्जा बढ़ रही है","Больше двух недель — энергия растёт"],
+[3,"w","Blood pressure starts to drop","Blutdruck beginnt zu sinken","La presión arterial empieza a bajar","La tension commence à baisser","La pressione inizia a scendere","血压开始下降","रक्तचाप घटने लगता है","Давление начинает снижаться"],
+[21,"d","Three weeks: saying no is no longer a daily effort, mood and concentration steadier","Drei Wochen: Verzicht kein täglicher Kraftakt mehr, Stimmung und Konzentration stabiler","Tres semanas: decir no ya no es un esfuerzo diario, ánimo y concentración más estables","Trois semaines : dire non n'est plus un effort quotidien, humeur et concentration plus stables","Tre settimane: dire no non è più uno sforzo quotidiano, umore e concentrazione più stabili","三周：拒绝不再是每天的挣扎，情绪和专注力更稳定","तीन सप्ताह: मना करना अब रोज़ का संघर्ष नहीं, मनोदशा और ध्यान स्थिर","Три недели: отказ больше не ежедневное усилие, настроение и концентрация стабильнее"],
+[24,"d","Almost a month – new routine","Fast ein Monat – neue Routine","Casi un mes: nueva rutina","Presque un mois – nouvelle routine","Quasi un mese – nuova routine","快一个月了——新习惯","लगभग एक महीना – नई दिनचर्या","Почти месяц — новая рутина"],
+[1,"mo","Liver fat drops, energy and focus better, insulin resistance and blood pressure measurably better","Leberfett sinkt, Energie und Fokus besser, Insulinresistenz und Blutdruck messbar besser","La grasa del hígado baja, energía y concentración mejoran, resistencia a la insulina y presión arterial mediblemente mejores","La graisse du foie diminue, énergie et concentration meilleures, résistance à l'insuline et tension mesurablement meilleures","Il grasso nel fegato cala, energia e concentrazione migliori, resistenza all'insulina e pressione misurabilmente migliori","肝脏脂肪减少，精力和专注力更好，胰岛素抵抗和血压明显改善","जिगर की चर्बी घटती है, ऊर्जा और ध्यान बेहतर, इंसुलिन प्रतिरोध और रक्तचाप मापने योग्य बेहतर","Жир в печени уменьшается, энергия и концентрация лучше, инсулинорезистентность и давление заметно лучше"],
+[45,"d","Energy and focus risen further","Energie und Fokus weiter gestiegen","Energía y concentración han subido más","Énergie et concentration encore montées","Energia e concentrazione ulteriormente salite","精力和专注力进一步上升","ऊर्जा और ध्यान और बढ़े","Энергия и концентрация выросли ещё больше"],
+[2,"mo","Brain chemistry back in balance, mood steadier","Gehirnchemie wieder im Gleichgewicht, Stimmung stabiler","Química cerebral de nuevo en equilibrio, ánimo más estable","Chimie du cerveau de nouveau en équilibre, humeur plus stable","Chimica cerebrale di nuovo in equilibrio, umore più stabile","大脑化学恢复平衡，情绪更稳定","मस्तिष्क रसायन फिर संतुलन में, मनोदशा स्थिर","Химия мозга снова в равновесии, настроение стабильнее"],
+[90,"d","Three months: new normality – sleep, energy, weight and skin clearly better","Drei Monate: neue Normalität – Schlaf, Energie, Gewicht und Haut deutlich besser","Tres meses: nueva normalidad: sueño, energía, peso y piel claramente mejores","Trois mois : nouvelle normalité – sommeil, énergie, poids et peau nettement meilleurs","Tre mesi: nuova normalità – sonno, energia, peso e pelle nettamente migliori","三个月：新常态——睡眠、精力、体重和皮肤明显更好","तीन महीने: नई सामान्यता – नींद, ऊर्जा, वजन और त्वचा स्पष्ट रूप से बेहतर","Три месяца: новая норма — сон, энергия, вес и кожа заметно лучше"],
+[3,"mo","Red blood cells renewed, skin, energy and immune system better","Rote Blutkörperchen erneuert, Haut, Energie und Immunsystem besser","Glóbulos rojos renovados, piel, energía y sistema inmunitario mejores","Globules rouges renouvelés, peau, énergie et système immunitaire meilleurs","Globuli rossi rinnovati, pelle, energia e sistema immunitario migliori","红细胞更新，皮肤、精力和免疫系统更好","लाल रक्त कोशिकाएं नई, त्वचा, ऊर्जा और प्रतिरक्षा प्रणाली बेहतर","Красные кровяные клетки обновились, кожа, энергия и иммунитет лучше"],
+[6,"mo","Immune system stronger, liver repaired a lot","Immunsystem stärker, Leber stark repariert","Sistema inmunitario más fuerte, hígado muy reparado","Système immunitaire plus fort, foie bien réparé","Sistema immunitario più forte, fegato molto riparato","免疫系统更强，肝脏大幅修复","प्रतिरक्षा प्रणाली मजबूत, जिगर काफी ठीक","Иммунитет крепче, печень сильно восстановилась"],
+[9,"mo","Liver and immune system recovered further","Leber und Immunsystem weiter erholt","Hígado y sistema inmunitario más recuperados","Foie et système immunitaire davantage rétablis","Fegato e sistema immunitario ulteriormente recuperati","肝脏和免疫系统进一步恢复","जिगर और प्रतिरक्षा प्रणाली और बहाल","Печень и иммунитет восстановились ещё больше"],
+[1,"y","Risks for heart, liver and cancer keep dropping","Risiken für Herz, Leber und Krebs sinken weiter","Los riesgos para corazón, hígado y cáncer siguen bajando","Les risques pour le cœur, le foie et le cancer continuent de baisser","I rischi per cuore, fegato e cancro continuano a scendere","心脏、肝脏和癌症风险继续下降","हृदय, जिगर और कैंसर के खतरे घटते रहते हैं","Риски для сердца, печени и рака продолжают снижаться"],
+[18,"mo","One and a half years – habit broken","Anderthalb Jahre – Gewohnheit gebrochen","Año y medio: hábito roto","Un an et demi – habitude brisée","Un anno e mezzo – abitudine spezzata","一年半——习惯打破","डेढ़ साल – आदत टूटी","Полтора года — привычка сломана"],
+[2,"y","Deep sleep and memory recovered further","Tiefschlaf und Gedächtnis weiter erholt","Sueño profundo y memoria más recuperados","Sommeil profond et mémoire davantage rétablis","Sonno profondo e memoria ulteriormente recuperati","深睡眠和记忆进一步恢复","गहरी नींद और स्मृति और बहाल","Глубокий сон и память восстановились ещё больше"],
+[5,"y","Cancer risk drops","Krebsrisiko sinkt","El riesgo de cáncer baja","Le risque de cancer baisse","Il rischio di cancro scende","癌症风险下降","कैंसर का खतरा घटता है","Риск рака снижается"],
+[10,"y","Cancer risk clearly lower","Krebsrisiko deutlich niedriger","Riesgo de cáncer claramente menor","Risque de cancer nettement plus bas","Rischio di cancro nettamente più basso","癌症风险明显降低","कैंसर का खतरा स्पष्ट रूप से कम","Риск рака заметно ниже"],
+[15,"y","Cancer risk strongly reduced (mouth and gullet)","Krebsrisiko stark gesunken (Mund und Speiseröhre)","Riesgo de cáncer muy reducido (boca y esófago)","Risque de cancer fortement réduit (bouche et œsophage)","Rischio di cancro fortemente ridotto (bocca ed esofago)","癌症风险大幅降低（口腔和食道）","कैंसर का खतरा काफी कम (मुंह और भोजन नली)","Риск рака сильно снизился (рот и пищевод)"]
+],
+cannabis:[
+[2,"h","THC in the blood falling, effect wearing off","THC im Blut fällt, Wirkung klingt ab","El THC en la sangre baja, el efecto disminuye","Le THC dans le sang baisse, l'effet s'estompe","Il THC nel sangue scende, l'effetto svanisce","血液中THC下降，效果消退","रक्त में THC घटता है, असर खत्म होता है","ТГК в крови падает, действие проходит"],
+[6,"h","Effect over, head clearer","Wirkung vorbei, Kopf klarer","Efecto terminado, cabeza más despejada","Effet terminé, tête plus claire","Effetto finito, testa più lucida","效果结束，头脑更清醒","असर खत्म, दिमाग साफ","Действие прошло, голова яснее"],
+[12,"h","Munchies end, appetite moves back towards natural","Munchies enden, Appetit normalisiert sich Richtung natürlich","Se acaban los antojos de comida, el apetito vuelve hacia lo natural","Les fringales se terminent, l'appétit redevient naturel","La fame chimica finisce, l'appetito torna verso il naturale","食欲暴增结束，食欲回归自然","मंचीज़ खत्म, भूख प्राकृतिक की ओर","Жор заканчивается, аппетит возвращается к естественному"],
+[18,"h","Almost a day","Fast ein Tag","Casi un día","Presque un jour","Quasi un giorno","快一天了","लगभग एक दिन","Почти сутки"],
+[24,"h","THC in the blood drops, lungs start to recover (if smoked)","THC im Blut sinkt, Lunge beginnt sich zu erholen (wenn geraucht)","El THC en la sangre baja, los pulmones empiezan a recuperarse (si se fumaba)","Le THC dans le sang baisse, les poumons commencent à récupérer (si fumé)","Il THC nel sangue scende, i polmoni iniziano a riprendersi (se fumato)","血液中THC下降，肺部开始恢复（如果吸食）","रक्त में THC घटता है, फेफड़े ठीक होने लगते हैं (यदि धूम्रपान किया हो)","ТГК в крови снижается, лёгкие начинают восстанавливаться (если курили)"],
+[36,"h","One and a half days – dreams can become more vivid (healing)","Anderthalb Tage – Träume können lebhafter werden (Heilung)","Día y medio: los sueños pueden volverse más vívidos (curación)","Un jour et demi – les rêves peuvent devenir plus vifs (guérison)","Un giorno e mezzo – i sogni possono diventare più vividi (guarigione)","一天半——梦境可能更生动（愈合）","डेढ़ दिन – सपने अधिक जीवंत हो सकते हैं (उपचार)","Полтора дня — сны могут стать ярче (исцеление)"],
+[2,"d","Withdrawal begins or peaks soon, dreams return (REM rebound – a sign of healing)","Entzug beginnt oder gipfelt bald, Träume kehren zurück (REM-Rebound – Zeichen der Heilung)","La abstinencia empieza o llega pronto al máximo, los sueños vuelven (rebote REM: señal de curación)","Le sevrage commence ou culmine bientôt, les rêves reviennent (rebond paradoxal – signe de guérison)","L'astinenza inizia o culminerà presto, i sogni tornano (rimbalzo REM – segno di guarigione)","戒断开始或即将达到顶峰，梦境回归（快速眼动反弹——愈合的标志）","वापसी शुरू या जल्द चरम पर, सपने लौटते हैं (REM रिबाउंड – उपचार का संकेत)","Отмена начинается или скоро достигнет пика, сны возвращаются (REM-отскок — знак исцеления)"],
+[60,"h","Two and a half days – peak soon survived","Zweieinhalb Tage – Höhepunkt bald überstanden","Dos días y medio: punto máximo pronto superado","Deux jours et demi – pic bientôt surmonté","Due giorni e mezzo – picco presto superato","两天半——高峰即将熬过","ढाई दिन – चरम जल्द पार","Два с половиной дня — пик скоро будет пережит"],
+[72,"h","First memory improvements","Erste Gedächtnisverbesserungen","Primeras mejoras de memoria","Premières améliorations de la mémoire","Primi miglioramenti della memoria","记忆开始改善","स्मृति में पहला सुधार","Первые улучшения памяти"],
+[4,"d","Hardest phase (day 3) survived – body calms down","Härteste Phase (Tag 3) überstanden – Körper wird ruhiger","Fase más dura (día 3) superada: el cuerpo se calma","Phase la plus dure (jour 3) surmontée – le corps se calme","Fase più dura (giorno 3) superata – il corpo si calma","最难阶段（第3天）已熬过——身体平静下来","सबसे कठिन चरण (दिन 3) पार – शरीर शांत होता है","Самая тяжёлая фаза (день 3) пережита — тело успокаивается"],
+[5,"d","Physical complaints ease off","Körperliche Beschwerden lassen nach","Las molestias físicas disminuyen","Les troubles physiques diminuent","I disturbi fisici diminuiscono","身体不适减轻","शारीरिक तकलीफें कम होती हैं","Физические недомогания ослабевают"],
+[6,"d","Almost a week – appetite returning","Fast eine Woche – Appetit kehrt zurück","Casi una semana: el apetito vuelve","Presque une semaine – l'appétit revient","Quasi una settimana – l'appetito torna","快一周了——食欲恢复","लगभग एक सप्ताह – भूख लौटती है","Почти неделя — аппетит возвращается"],
+[1,"w","Appetite normalises, withdrawal peaks and eases","Appetit normalisiert sich, Entzug gipfelt und lässt nach","El apetito se normaliza, la abstinencia llega al máximo y cede","L'appétit se normalise, le sevrage culmine puis diminue","L'appetito si normalizza, l'astinenza culmina e diminuisce","食欲恢复正常，戒断达到顶峰后减轻","भूख सामान्य होती है, वापसी चरम पर होकर कम होती है","Аппетит нормализуется, отмена достигает пика и ослабевает"],
+[7,"d","One week: appetite back, lungs start cleaning themselves","Eine Woche: Appetit zurück, Lunge beginnt sich zu reinigen","Una semana: apetito de vuelta, los pulmones empiezan a limpiarse","Une semaine : appétit revenu, les poumons commencent à se nettoyer","Una settimana: appetito tornato, i polmoni iniziano a pulirsi","一周：食欲恢复，肺部开始自我清洁","एक सप्ताह: भूख वापस, फेफड़े खुद को साफ करने लगते हैं","Неделя: аппетит вернулся, лёгкие начинают очищаться"],
+[8,"d","Second week started","Zweite Woche begonnen","Segunda semana empezada","Deuxième semaine commencée","Seconda settimana iniziata","第二周开始","दूसरा सप्ताह शुरू","Началась вторая неделя"],
+[10,"d","Appetite and sleep on the way to normal","Appetit und Schlaf auf dem Weg zur Normalität","Apetito y sueño camino a la normalidad","Appétit et sommeil en route vers la normale","Appetito e sonno sulla via della normalità","食欲和睡眠正在恢复正常","भूख और नींद सामान्यता की ओर","Аппетит и сон на пути к норме"],
+[12,"d","Mood steadier","Stimmung stabiler","Ánimo más estable","Humeur plus stable","Umore più stabile","情绪更稳定","मनोदशा स्थिर","Настроение стабильнее"],
+[2,"w","Sleep better, brain fog lifts, cravings rarer, energy back","Schlaf besser, Brain Fog lichtet sich, Verlangen seltener, Energie zurück","Sueño mejor, la niebla mental se aclara, antojos más raros, energía de vuelta","Sommeil meilleur, brouillard mental dissipé, envies plus rares, énergie revenue","Sonno migliore, nebbia mentale diradata, voglia più rara, energia tornata","睡眠更好，脑雾消散，渴望减少，精力恢复","नींद बेहतर, दिमागी धुंध छंटती है, लालसा कम, ऊर्जा वापस","Сон лучше, туман в голове рассеивается, тяга реже, энергия вернулась"],
+[17,"d","Over two weeks – focus better","Über zwei Wochen – Fokus besser","Más de dos semanas: concentración mejor","Plus de deux semaines – concentration meilleure","Oltre due settimane – concentrazione migliore","超过两周——专注力更好","दो सप्ताह से अधिक – ध्यान बेहतर","Больше двух недель — концентрация лучше"],
+[3,"w","CB1 receptors clearly recovered, mood steadier, fog lifting","CB1-Rezeptoren deutlich erholt, Stimmung stabiler, Nebel lichtet sich","Receptores CB1 claramente recuperados, ánimo más estable, la niebla se aclara","Récepteurs CB1 nettement rétablis, humeur plus stable, brouillard dissipé","Recettori CB1 nettamente recuperati, umore più stabile, nebbia diradata","CB1受体明显恢复，情绪更稳定，脑雾消散","CB1 रिसेप्टर स्पष्ट रूप से बहाल, मनोदशा स्थिर, धुंध छंटती है","Рецепторы CB1 заметно восстановились, настроение стабильнее, туман рассеивается"],
+[24,"d","Almost a month","Fast ein Monat","Casi un mes","Presque un mois","Quasi un mese","快一个月了","लगभग एक महीना","Почти месяц"],
+[4,"w","CB1 receptors largely recovered, sleep pattern normalises","CB1-Rezeptoren weitgehend erholt, Schlafarchitektur normalisiert sich","Receptores CB1 en gran parte recuperados, el patrón de sueño se normaliza","Récepteurs CB1 largement rétablis, l'architecture du sommeil se normalise","Recettori CB1 in gran parte recuperati, l'architettura del sonno si normalizza","CB1受体基本恢复，睡眠结构正常化","CB1 रिसेप्टर काफी हद तक बहाल, नींद का ढांचा सामान्य","Рецепторы CB1 в основном восстановились, структура сна нормализуется"],
+[1,"mo","Clear cognitive improvement, emotional range back, breathing symptoms resolved","Deutliche kognitive Verbesserung, emotionale Bandbreite zurück, Atemwegssymptome gelöst","Mejora cognitiva clara, gama emocional de vuelta, síntomas respiratorios resueltos","Amélioration cognitive nette, gamme émotionnelle revenue, symptômes respiratoires résolus","Miglioramento cognitivo netto, gamma emotiva tornata, sintomi respiratori risolti","认知明显改善，情感范围恢复，呼吸道症状消失","स्पष्ट संज्ञानात्मक सुधार, भावनात्मक दायरा वापस, सांस के लक्षण समाप्त","Заметное улучшение мышления, эмоциональный диапазон вернулся, симптомы дыхания прошли"],
+[6,"w","Sleep pattern largely normal","Schlafarchitektur weitgehend normal","Patrón de sueño en gran parte normal","Architecture du sommeil largement normale","Architettura del sonno in gran parte normale","睡眠结构基本正常","नींद का ढांचा काफी हद तक सामान्य","Структура сна в основном нормальная"],
+[2,"mo","Motivation back, anxiety and depression below the level from before","Motivation zurück, Angst und Depression unter dem Niveau von vorher","Motivación de vuelta, ansiedad y depresión por debajo del nivel anterior","Motivation revenue, anxiété et dépression sous le niveau d'avant","Motivazione tornata, ansia e depressione sotto il livello di prima","动力恢复，焦虑和抑郁低于以前的水平","प्रेरणा वापस, चिंता और अवसाद पहले के स्तर से नीचे","Мотивация вернулась, тревога и депрессия ниже прежнего уровня"],
+[3,"mo","Cognitive performance almost back to baseline, dopamine normalised","Kognitive Leistung fast auf Ausgangsniveau, Dopamin normalisiert","Rendimiento cognitivo casi en el nivel inicial, dopamina normalizada","Performance cognitive presque au niveau de départ, dopamine normalisée","Prestazione cognitiva quasi al livello iniziale, dopamina normalizzata","认知表现几乎恢复到基线，多巴胺正常化","संज्ञानात्मक प्रदर्शन लगभग आधार स्तर पर, डोपामाइन सामान्य","Когнитивные способности почти на исходном уровне, дофамин нормализовался"],
+[6,"mo","Further cognitive improvements, depressive symptoms keep dropping","Weitere kognitive Verbesserungen, depressive Symptome sinken weiter","Más mejoras cognitivas, los síntomas depresivos siguen bajando","Autres améliorations cognitives, les symptômes dépressifs continuent de baisser","Ulteriori miglioramenti cognitivi, i sintomi depressivi continuano a scendere","认知进一步改善，抑郁症状继续减轻","और संज्ञानात्मक सुधार, अवसाद के लक्षण घटते रहते हैं","Дальнейшие улучшения мышления, депрессивные симптомы продолжают снижаться"],
+[9,"mo","Almost a year of clear head","Fast ein Jahr klarer Kopf","Casi un año de mente clara","Presque un an de tête claire","Quasi un anno di mente lucida","快一年清醒头脑了","लगभग एक साल साफ दिमाग","Почти год ясной головы"],
+[1,"y","One year of clear head – the habit is broken","Ein Jahr klarer Kopf – die Gewohnheit ist gebrochen","Un año de mente clara: el hábito está roto","Un an de tête claire – l'habitude est brisée","Un anno di mente lucida – l'abitudine è spezzata","一年清醒的头脑——习惯已被打破","एक साल साफ दिमाग – आदत टूट गई","Год ясной головы — привычка сломана"],
+[18,"mo","One and a half years – habit broken","Anderthalb Jahre – Gewohnheit gebrochen","Año y medio: hábito roto","Un an et demi – habitude brisée","Un anno e mezzo – abitudine spezzata","一年半——习惯打破","डेढ़ साल – आदत टूटी","Полтора года — привычка сломана"]
+]
+};
+const KEY="myquit-v1";
+const $=id=>document.getElementById(id);
+function defaultTab(){return {start:null,amount:0,period:"day",reason:""};}
+let state=load();
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&s.tabs){TABS.forEach(k=>{s.tabs[k]=Object.assign(defaultTab(),s.tabs[k]||{});});
+      if(!LANGS.includes(s.lang))s.lang="en";
+      if(!TABS.includes(s.active))s.active="cigarettes";
+      if(!["EUR","USD","GBP"].includes(s.currency))s.currency="EUR";
+      return s;}}catch(e){}
+  return {lang:"en",currency:"EUR",active:"cigarettes",
+    tabs:{cigarettes:defaultTab(),alcohol:defaultTab(),cannabis:defaultTab()}};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function t(k){return (I18N[state.lang]||I18N.en)[k]||I18N.en[k]||k;}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function unitLabel(v,u){const pair=t("units")[u];return v+" "+(v===1?pair[0]:pair[1]);}
+function milestoneText(m){return m[2+LANGS.indexOf(state.lang)]||m[2];}
+function milestoneMs(m){return msHours(m[0],m[1])*H;}
+function toLocalInput(ts){const d=new Date(ts),p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());}
+function fmtMoney(x){
+  try{return new Intl.NumberFormat(state.lang,{style:"currency",currency:state.currency}).format(x);}
+  catch(e){return x.toFixed(2)+" "+state.currency;}
+}
+// Human duration from milliseconds, largest two units.
+function fmtDuration(ms){
+  if(ms<0)ms=0;
+  const sec=Math.floor(ms/1000),min=Math.floor(sec/60),hr=Math.floor(min/60),day=Math.floor(hr/24);
+  if(day>=730)return unitLabel(Math.floor(day/365.25),"y")+" "+unitLabel(Math.floor((day%365.25)/30.44),"mo");
+  if(day>=60)return unitLabel(Math.floor(day/30.44),"mo")+" "+unitLabel(Math.floor(day%30.44),"d");
+  if(day>=14)return unitLabel(Math.floor(day/7),"w")+" "+unitLabel(day%7,"d");
+  if(day>=1)return unitLabel(day,"d")+" "+unitLabel(hr%24,"h");
+  if(hr>=1)return unitLabel(hr,"h")+" "+unitLabel(min%60,"m");
+  if(min>=1)return unitLabel(min,"m")+" "+unitLabel(sec%60,"s");
+  return unitLabel(sec,"s");
+}
+function elapsedParts(ms){
+  if(ms<0)ms=0;
+  const sec=Math.floor(ms/1000);
+  return {d:Math.floor(sec/86400),h:Math.floor(sec%86400/3600),m:Math.floor(sec%3600/60),s:sec%60};
+}
+function tabData(){return state.tabs[state.active];}
+function savedAmount(tab,elapsedMs){
+  const perDay=tab.period==="week"?(+tab.amount||0)/7:(+tab.amount||0);
+  return perDay*(elapsedMs/DAY);
+}
+let lastDoneCount=-1;
+function render(){
+  document.documentElement.lang=state.lang;$("lang").value=state.lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  $("tabs").innerHTML=TABS.map(k=>'<button data-tab="'+k+'" class="'+(state.active===k?"active":"")+'">'+esc(t(k))+"</button>").join("");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+    captureForm();state.active=b.dataset.tab;save();lastDoneCount=-1;render();}));
+  const tab=tabData(),started=!!tab.start;
+  const startVal=tab.start?toLocalInput(tab.start):toLocalInput(Date.now());
+  const setup=
+    '<div class="grid">'+
+    '<label>'+esc(t("last_"+state.active))+'<input id="fStart" type="datetime-local" value="'+startVal+'"></label>'+
+    '<label>'+esc(t("spent"))+'<input id="fAmount" type="number" min="0" step="any" value="'+esc(tab.amount||"")+'" placeholder="0"></label>'+
+    '<label>&nbsp;<select id="fPeriod"><option value="day"'+(tab.period==="day"?" selected":"")+'>'+esc(t("perDay"))+'</option>'+
+    '<option value="week"'+(tab.period==="week"?" selected":"")+'>'+esc(t("perWeek"))+'</option></select></label>'+
+    '<label>'+esc(t("currency"))+'<select id="fCurrency">'+
+      ["EUR","USD","GBP"].map(c=>'<option value="'+c+'"'+(state.currency===c?" selected":"")+'>'+({EUR:"€",USD:"$",GBP:"£"})[c]+"</option>").join("")+
+    '</select></label>'+
+    '<label style="grid-column:1/-1">'+esc(t("reasonLabel"))+'<input id="fReason" type="text" value="'+esc(tab.reason)+'" placeholder="'+esc(t("reasonPlaceholder"))+'"></label>'+
+    '</div><p style="margin:14px 0 0"><button id="saveBtn" class="primary">'+esc(t("save"))+"</button></p>";
+  let html="";
+  if(!started){
+    html+='<section class="card"><h2>'+esc(t("setupTitle"))+' · '+esc(t(state.active))+'</h2>'+
+      '<p class="note">'+esc(t("setupHint"))+"</p>"+setup+"</section>"+
+      '<section class="card"><h2>'+esc(t("milestones"))+'</h2><p class="empty">'+esc(t("notStarted"))+"</p></section>";
+  }else{
+    html+='<section class="card"><div class="stats">'+
+      '<div class="stat"><div class="label">'+esc(t("timeWithout"))+' · '+esc(t(state.active))+'</div>'+
+      '<div class="value" id="elapsed">–</div><div class="sub">'+esc(t("since"))+" "+
+        new Date(tab.start).toLocaleString(state.lang)+"</div></div>"+
+      '<div class="stat"><div class="label">'+esc(t("savedMoney"))+'</div>'+
+      '<div class="value" id="saved">–</div><div class="sub" id="savedSub"></div></div>'+
+      "</div>"+
+      (tab.reason?'<p class="reason" style="margin:18px 0 0"><span class="label">'+esc(t("yourReason"))+"</span>"+esc(tab.reason)+"</p>":"")+
+      "</section>"+
+      '<section class="card"><div id="nextBox"></div>'+
+      '<h3>'+esc(t("milestones"))+'</h3><ul class="milestones" id="milestoneList"></ul>'+
+      '<p style="margin:16px 0 0"><button id="restartBtn" class="danger">'+esc(t("restart"))+"</button></p></section>"+
+      '<section class="card"><details><summary>'+esc(t("settings"))+"</summary>"+
+      '<p class="note">'+esc(t("setupHint"))+"</p>"+setup+"</details></section>";
+  }
+  $("content").innerHTML=html;
+  $("saveBtn").addEventListener("click",()=>{
+    const v=$("fStart").value,ts=v?new Date(v).getTime():Date.now();
+    tab.start=isNaN(ts)?Date.now():ts;
+    tab.amount=parseFloat($("fAmount").value)||0;
+    tab.period=$("fPeriod").value;
+    tab.reason=$("fReason").value.trim();
+    state.currency=$("fCurrency").value;
+    save();lastDoneCount=-1;render();
+  });
+  const rb=$("restartBtn");
+  if(rb)rb.addEventListener("click",()=>{
+    if(confirm(t("restartConfirm"))){tab.start=Date.now();save();lastDoneCount=-1;render();}
+  });
+  lastDoneCount=-1;tick();
+}
+function captureForm(){
+  const tab=tabData();
+  if($("fAmount")){tab.amount=parseFloat($("fAmount").value)||0;}
+  if($("fPeriod"))tab.period=$("fPeriod").value;
+  if($("fReason"))tab.reason=$("fReason").value.trim();
+  if($("fCurrency"))state.currency=$("fCurrency").value;
+  save();
+}
+function tick(){
+  const tab=tabData();
+  if(!tab.start||!$("elapsed"))return;
+  const elapsed=Math.max(0,Date.now()-tab.start);
+  const p=elapsedParts(elapsed);
+  $("elapsed").textContent=unitLabel(p.d,"d")+" · "+unitLabel(p.h,"h")+" · "+
+    unitLabel(p.m,"m")+" · "+unitLabel(p.s,"s");
+  $("saved").textContent=fmtMoney(savedAmount(tab,elapsed));
+  const perDay=tab.period==="week"?(+tab.amount||0)/7:(+tab.amount||0);
+  $("savedSub").textContent=fmtMoney(perDay)+" "+t("perDay");
+  const list=MILESTONES[state.active];
+  let done=0;while(done<list.length&&elapsed>=milestoneMs(list[done]))done++;
+  if(done!==lastDoneCount){
+    lastDoneCount=done;
+    $("milestoneList").innerHTML=list.map((m,i)=>{
+      const cls=i<done?"done":i===done?"nextitem":"upcoming";
+      const mark=i<done?"✓":i===done?"▶":"○";
+      return '<li class="'+cls+'"><span class="mark">'+mark+'</span><span class="when">'+
+        esc(unitLabel(m[0],m[1]))+'</span><span class="what">'+esc(milestoneText(m))+"</span></li>";
+    }).join("");
+    if(done>=list.length){
+      $("nextBox").innerHTML='<div class="next"><div class="what">🎉 '+esc(t("allDone"))+"</div></div>";
+    }else{
+      const m=list[done];
+      $("nextBox").innerHTML='<div class="next"><div class="when">'+esc(t("nextMilestone"))+" · "+
+        esc(unitLabel(m[0],m[1]))+'</div><div class="what">'+esc(milestoneText(m))+'</div>'+
+        '<div class="count" id="nextCount"></div><div class="bar"><div id="nextBar"></div></div></div>';
+    }
+  }
+  if(done<list.length&&$("nextCount")){
+    const target=milestoneMs(list[done]);
+    const prev=done>0?milestoneMs(list[done-1]):0;
+    $("nextCount").textContent=t("inLabel")+" "+fmtDuration(target-elapsed);
+    const pct=target>prev?Math.min(100,Math.max(0,(elapsed-prev)/(target-prev)*100)):100;
+    $("nextBar").style.width=pct+"%";
+  }
+}
+function msg(s){$("msg").textContent=s;}
+$("lang").addEventListener("change",e=>{captureForm();state.lang=e.target.value;save();render();});
+$("exportBtn").addEventListener("click",()=>{
+  captureForm();
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="myquit-export.json";a.click();URL.revokeObjectURL(a.href);});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  file.text().then(txt=>{try{const s=JSON.parse(txt);
+    if(s&&s.tabs){state=s;
+      TABS.forEach(k=>{state.tabs[k]=Object.assign(defaultTab(),state.tabs[k]||{});});
+      if(!LANGS.includes(state.lang))state.lang="en";
+      if(!TABS.includes(state.active))state.active="cigarettes";
+      if(!["EUR","USD","GBP"].includes(state.currency))state.currency="EUR";
+      save();render();msg(t("imported"));}}catch(err){}});
+});
+render();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
