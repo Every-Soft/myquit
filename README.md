@@ -17,6 +17,7 @@ the next milestone your body is working towards.
   ticked off, the next one is highlighted with a countdown and a progress
   bar, the rest are waiting below.
 - **Relapse button** to restart honestly, settings can be changed anytime.
+- **Top 5 highscore** with gold, silver and bronze trophies for ranks 1-3 – a relapse saves your finished run as a record instead of erasing it.
 - **8 languages:** English, Deutsch, Español, Français, Italiano, 中文,
   हिन्दी, Русский – including all milestone texts.
 - **Private by design:** no account, no server, works offline. All data stays
